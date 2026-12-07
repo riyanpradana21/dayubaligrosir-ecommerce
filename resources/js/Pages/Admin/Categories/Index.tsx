@@ -194,12 +194,12 @@ export default function CategoriesIndex({ categories }: { categories: CategoryIt
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold uppercase text-neutral-600">Atau URL Gambar (Unsplash)</label>
+                                <label className="block text-xs font-medium text-neutral-600">Atau URL Gambar</label>
                                 <input
                                     type="url"
                                     value={form.data.image_url}
                                     onChange={(e) => form.setData('image_url', e.target.value)}
-                                    placeholder="https://images.unsplash.com/..."
+                                    placeholder="https://..."
                                     className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm"
                                 />
                             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
@@ -44,9 +44,19 @@ export default function OrderShow({ order, customerWhatsappUrl }: AdminOrderShow
         notes: '',
     });
 
+    useEffect(() => {
+        statusForm.setData({
+            order_status: order.order_status,
+            tracking_number: order.tracking_number || '',
+            notes: '',
+        });
+    }, [order.order_status, order.tracking_number]);
+
     const updateStatus = (e: React.FormEvent) => {
         e.preventDefault();
-        statusForm.patch(`/admin/orders/${order.id}/status`);
+        statusForm.patch(`/admin/orders/${order.id}/status`, {
+            onSuccess: () => statusForm.setData('notes', ''),
+        });
     };
 
     const approvePayment = () => {

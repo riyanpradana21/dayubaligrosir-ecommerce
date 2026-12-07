@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="dbgBg" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E6047"/>
+      <stop offset="100%" stop-color="#113B2A"/>
+    </linearGradient>
+    <linearGradient id="dbgGold" x1="120" y1="100" x2="392" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1CD7A"/>
+      <stop offset="100%" stop-color="#C89333"/>
+    </linearGradient>
+    <linearGradient id="dbgPetal" x1="256" y1="120" x2="256" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F7EBD2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="url(#dbgBg)"/>
+  <rect x="26" y="26" width="460" height="460" rx="98" stroke="url(#dbgGold)" stroke-opacity="0.35" stroke-width="4"/>
+
+  <!-- Balinese Kamboja (Frangipani) 5-Petal Emblem -->
+  <g transform="translate(256 262)">
+    <g transform="rotate(0)">
+      <path d="M0 -18 C-28 -55 -40 -116 0 -142 C40 -116 28 -55 0 -18 Z" fill="url(#dbgPetal)"/>
+      <path d="M0 -34 C-11 -62 -13 -95 0 -114 C13 -95 11 -62 0 -34 Z" fill="#D6A84B" fill-opacity="0.28"/>
+    </g>
+    <g transform="rotate(72)">
+      <path d="M0 -18 C-28 -55 -40 -116 0 -142 C40 -116 28 -55 0 -18 Z" fill="url(#dbgPetal)"/>
+      <path d="M0 -34 C-11 -62 -13 -95 0 -114 C13 -95 11 -62 0 -34 Z" fill="#D6A84B" fill-opacity="0.28"/>
+    </g>
+    <g transform="rotate(144)">
+      <path d="M0 -18 C-28 -55 -40 -116 0 -142 C40 -116 28 -55 0 -18 Z" fill="url(#dbgPetal)"/>
+      <path d="M0 -34 C-11 -62 -13 -95 0 -114 C13 -95 11 -62 0 -34 Z" fill="#D6A84B" fill-opacity="0.28"/>
+    </g>
+    <g transform="rotate(216)">
+      <path d="M0 -18 C-28 -55 -40 -116 0 -142 C40 -116 28 -55 0 -18 Z" fill="url(#dbgPetal)"/>
+      <path d="M0 -34 C-11 -62 -13 -95 0 -114 C13 -95 11 -62 0 -34 Z" fill="#D6A84B" fill-opacity="0.28"/>
+    </g>
+    <g transform="rotate(288)">
+      <path d="M0 -18 C-28 -55 -40 -116 0 -142 C40 -116 28 -55 0 -18 Z" fill="url(#dbgPetal)"/>
+      <path d="M0 -34 C-11 -62 -13 -95 0 -114 C13 -95 11 -62 0 -34 Z" fill="#D6A84B" fill-opacity="0.28"/>
+    </g>
+
+    <!-- Center Gold Pistil -->
+    <circle cx="0" cy="0" r="30" fill="url(#dbgGold)"/>
+    <circle cx="0" cy="0" r="14" fill="#174D38"/>
+    <circle cx="0" cy="0" r="6" fill="#FFF9EF"/>
+  </g>
+</svg>

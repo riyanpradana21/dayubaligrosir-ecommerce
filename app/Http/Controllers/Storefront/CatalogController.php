@@ -12,9 +12,7 @@ use Inertia\Response;
 
 class CatalogController extends Controller
 {
-    public function __construct(private CatalogSerializer $serializer)
-    {
-    }
+    public function __construct(private CatalogSerializer $serializer) {}
 
     public function shop(Request $request): Response
     {
@@ -34,8 +32,12 @@ class CatalogController extends Controller
         $categorySlug = $activeCategory?->slug ?? trim((string) $request->string('category'));
         $sort = (string) $request->string('sort', 'best_selling');
         $availability = (string) $request->string('availability', 'all');
-        $minPrice = $request->filled('min_price') ? (float) $request->input('min_price') : null;
-        $maxPrice = $request->filled('max_price') ? (float) $request->input('max_price') : null;
+        $minPrice = ($request->filled('min_price') && is_numeric($request->input('min_price')))
+            ? max(0.0, (float) $request->input('min_price'))
+            : null;
+        $maxPrice = ($request->filled('max_price') && is_numeric($request->input('max_price')))
+            ? max(0.0, (float) $request->input('max_price'))
+            : null;
 
         $query = Product::query()->with('category')->active();
 
@@ -43,7 +45,8 @@ class CatalogController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhere('short_description', 'like', "%{$search}%");
+                    ->orWhere('short_description', 'like', "%{$search}%")
+                    ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$search}%"));
             });
         }
 

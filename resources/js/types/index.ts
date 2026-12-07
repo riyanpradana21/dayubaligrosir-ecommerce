@@ -247,5 +247,6 @@ export interface SharedPageProps {
         scheme?: string | null;
     };
     mediaFallback: string;
+    adminUnreadNotifications?: number;
     [key: string]: unknown;
 }

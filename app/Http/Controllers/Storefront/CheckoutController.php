@@ -18,8 +18,7 @@ class CheckoutController extends Controller
     public function __construct(
         private CartService $cartService,
         private CheckoutService $checkoutService
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response|RedirectResponse
     {
@@ -30,6 +29,11 @@ class CheckoutController extends Controller
         if (empty($cartPayload['items'])) {
             return redirect()->route('cart.index')
                 ->with('error', 'Keranjang belanja Anda masih kosong. Pilih produk terlebih dahulu.');
+        }
+
+        if (! empty($cartPayload['has_unavailable'])) {
+            return redirect()->route('cart.index')
+                ->with('error', 'Ada produk di keranjang yang stoknya tidak mencukupi atau sedang nonaktif. Silakan sesuaikan keranjang terlebih dahulu.');
         }
 
         $addresses = $user->addresses()->orderByDesc('is_default')->latest()->get();
@@ -67,16 +71,26 @@ class CheckoutController extends Controller
         $order = $this->checkoutService->placeOrder($user, $cart, $validated);
 
         if ($request->boolean('save_address') && $user->addresses()->count() < 10) {
-            $user->addresses()->create([
-                'label' => 'Alamat Checkout',
-                'recipient_name' => $validated['recipient_name'],
-                'whatsapp' => $validated['recipient_whatsapp'],
-                'address_line' => $validated['shipping_address'],
-                'city' => $validated['shipping_city'],
-                'district' => $validated['shipping_district'],
-                'postal_code' => $validated['shipping_postal_code'],
-                'is_default' => $user->addresses()->count() === 0,
-            ]);
+            $duplicateExists = $user->addresses()
+                ->where('recipient_name', $validated['recipient_name'])
+                ->where('address_line', $validated['shipping_address'])
+                ->where('city', $validated['shipping_city'])
+                ->where('district', $validated['shipping_district'])
+                ->where('postal_code', $validated['shipping_postal_code'])
+                ->exists();
+
+            if (! $duplicateExists) {
+                $user->addresses()->create([
+                    'label' => 'Alamat Checkout',
+                    'recipient_name' => $validated['recipient_name'],
+                    'whatsapp' => $validated['recipient_whatsapp'],
+                    'address_line' => $validated['shipping_address'],
+                    'city' => $validated['shipping_city'],
+                    'district' => $validated['shipping_district'],
+                    'postal_code' => $validated['shipping_postal_code'],
+                    'is_default' => $user->addresses()->count() === 0,
+                ]);
+            }
         }
 
         return redirect()->route('order.success', $order->order_number)

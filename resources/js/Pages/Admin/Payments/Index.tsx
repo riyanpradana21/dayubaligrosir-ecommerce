@@ -11,6 +11,7 @@ interface PaymentRow {
     id: number;
     order_id: number;
     order_number: string | null;
+    order_status: string | null;
     recipient_name: string | null;
     bank_name: string;
     account_name: string;
@@ -126,7 +127,7 @@ export default function PaymentsIndex({
                                             Lihat Bukti
                                         </button>
                                     )}
-                                    {p.status !== 'paid' && (
+                                    {p.status !== 'paid' && p.order_status !== 'cancelled' && (
                                         <>
                                             <button
                                                 type="button"

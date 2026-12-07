@@ -17,13 +17,12 @@ class OrderSuccessController extends Controller
         private CatalogSerializer $serializer,
         private WhatsAppService $whatsApp,
         private MediaService $media
-    ) {
-    }
+    ) {}
 
     public function show(Request $request, string $orderNumber): Response
     {
         $order = Order::query()
-            ->with(['items', 'payment.proofs', 'statusHistories'])
+            ->with(['items', 'payment.proofs' => fn ($q) => $q->latest('id'), 'statusHistories'])
             ->where('order_number', $orderNumber)
             ->firstOrFail();
 

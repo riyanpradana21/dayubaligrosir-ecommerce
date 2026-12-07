@@ -1,9 +1,12 @@
 import React from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Lock, Mail, ShieldCheck } from 'lucide-react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Lock, Mail } from 'lucide-react';
+import { InertiaBrandMark } from '@/Components/UI/BrandLogo';
 import { FlashWatcher } from '@/Components/UI/ToastProvider';
+import type { SharedPageProps } from '@/types';
 
 export default function AdminLogin() {
+    const { store } = usePage<SharedPageProps>().props;
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -16,22 +19,22 @@ export default function AdminLogin() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-[#174D38] px-4 py-12">
+        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1B5740] to-[#113B2A] px-4 py-12">
             <Head title="Login Administrator" />
             <FlashWatcher />
 
             <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
                 <div className="text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF9EF] text-[#174D38]">
-                        <ShieldCheck className="h-6 w-6 text-[#D6A84B]" />
+                    <div className="flex justify-center">
+                        <InertiaBrandMark size="lg" />
                     </div>
-                    <h1 className="mt-4 font-serif text-2xl font-bold text-[#174D38]">Portal Admin</h1>
-                    <p className="mt-1 text-sm text-neutral-600">Dayu Bali Grosir — Manajemen Toko & Pesanan</p>
+                    <h1 className="mt-4 text-2xl font-semibold text-[#174D38]">Portal Admin</h1>
+                    <p className="mt-1 text-sm text-neutral-600">{store.name} — Manajemen Toko & Pesanan</p>
                 </div>
 
                 <form onSubmit={submit} className="mt-6 space-y-4">
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600">
+                        <label className="block text-xs font-medium text-neutral-600">
                             Email Administrator
                         </label>
                         <div className="relative mt-1.5">
@@ -49,7 +52,7 @@ export default function AdminLogin() {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600">
+                        <label className="block text-xs font-medium text-neutral-600">
                             Kata Sandi
                         </label>
                         <div className="relative mt-1.5">
@@ -68,7 +71,7 @@ export default function AdminLogin() {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="w-full rounded-xl bg-[#174D38] py-3 text-sm font-bold text-white transition hover:bg-[#36865B] disabled:opacity-50"
+                        className="w-full rounded-full bg-[#174D38] py-3 text-sm font-semibold text-white transition hover:bg-[#36865B] disabled:opacity-50"
                     >
                         {processing ? 'Memverifikasi...' : 'Masuk Dashboard Admin'}
                     </button>

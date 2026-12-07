@@ -21,8 +21,7 @@ class AdminProductController extends Controller
     public function __construct(
         private MediaService $media,
         private CatalogSerializer $serializer
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -30,7 +29,7 @@ class AdminProductController extends Controller
         $categoryId = (string) $request->string('category_id');
         $status = (string) $request->string('status', 'all');
 
-        $query = Product::query()->with(['category', 'images', 'stockHistories' => fn ($q) => $q->take(5)]);
+        $query = Product::query()->with(['category', 'images']);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -253,8 +252,8 @@ class AdminProductController extends Controller
         return $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:180'],
-            'slug' => ['nullable', 'string', 'max:200', 'unique:products,slug,' . ($ignoreId ?? 'NULL')],
-            'sku' => ['required', 'string', 'max:64', 'unique:products,sku,' . ($ignoreId ?? 'NULL')],
+            'slug' => ['nullable', 'string', 'max:200', 'unique:products,slug,'.($ignoreId ?? 'NULL')],
+            'sku' => ['required', 'string', 'max:64', 'unique:products,sku,'.($ignoreId ?? 'NULL')],
             'short_description' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],

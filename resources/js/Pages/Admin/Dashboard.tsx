@@ -97,7 +97,7 @@ export default function Dashboard({
             {/* Date Filter */}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs font-medium text-neutral-600 sm:text-sm">
-                    Ringkasan performa toko langsung dari database transaksi MySQL.
+                    Pantau ringkasan penjualan, pesanan masuk, dan ketersediaan stok hari ini.
                 </p>
                 <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white p-1">
                     {[7, 14, 30, 90].map((d) => (
@@ -105,8 +105,8 @@ export default function Dashboard({
                             key={d}
                             type="button"
                             onClick={() => router.get('/admin/dashboard', { days: d }, { preserveScroll: true })}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                                days === d ? 'bg-[#174D38] text-white' : 'text-neutral-600 hover:bg-[#FFF9EF]'
+                            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                                days === d ? 'bg-[#1E4D3B] text-white' : 'text-neutral-600 hover:bg-[#F6F4EF]'
                             }`}
                         >
                             {d} Hari
@@ -120,12 +120,12 @@ export default function Dashboard({
                 {kpis.map((kpi) => {
                     const Icon = kpi.icon;
                     return (
-                        <div key={kpi.label} className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xs">
+                        <div key={kpi.label} className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-2xs">
                             <div className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${kpi.tone}`}>
                                 <Icon className="h-4 w-4" />
                             </div>
-                            <p className="mt-3 truncate text-lg font-extrabold text-[#242424] sm:text-xl">{kpi.value}</p>
-                            <p className="mt-0.5 text-xs font-medium text-neutral-500">{kpi.label}</p>
+                            <p className="mt-3 truncate text-lg font-semibold tabular-nums text-[#1D2320] sm:text-xl">{kpi.value}</p>
+                            <p className="mt-0.5 text-xs text-neutral-500">{kpi.label}</p>
                         </div>
                     );
                 })}

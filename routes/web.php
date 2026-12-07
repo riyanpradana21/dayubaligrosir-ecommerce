@@ -30,9 +30,10 @@ Route::get('/product/{slug}', [CatalogController::class, 'product'])->name('prod
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 
-// SEO & Media Routes
+// SEO, PWA & Media Routes
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/manifest.webmanifest', [SeoController::class, 'manifest'])->name('manifest');
 Route::get('/media/{path}', [SeoController::class, 'media'])->where('path', '.*')->name('media');
 
 // Shopping Cart (supports browsing before login, merges on login)

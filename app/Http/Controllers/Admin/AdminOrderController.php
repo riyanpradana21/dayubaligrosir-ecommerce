@@ -20,8 +20,7 @@ class AdminOrderController extends Controller
         private OrderStatusService $orderStatusService,
         private MediaService $media,
         private WhatsAppService $whatsApp
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -80,7 +79,13 @@ class AdminOrderController extends Controller
 
     public function show(Order $order): Response
     {
-        $order->load(['user', 'items', 'payment.proofs', 'payment.verifier', 'statusHistories.changer']);
+        $order->load([
+            'user',
+            'items',
+            'payment.proofs' => fn ($q) => $q->latest('id'),
+            'payment.verifier',
+            'statusHistories.changer',
+        ]);
 
         return Inertia::render('Admin/Orders/Show', [
             'order' => [
@@ -133,7 +138,7 @@ class AdminOrderController extends Controller
                     'created_at' => $h->created_at?->toIso8601String(),
                 ]),
             ],
-            'customerWhatsappUrl' => 'https://wa.me/' . $this->whatsApp->sanitizePhone($order->recipient_whatsapp),
+            'customerWhatsappUrl' => 'https://wa.me/'.$this->whatsApp->sanitizePhone($order->recipient_whatsapp),
         ]);
     }
 
@@ -149,7 +154,7 @@ class AdminOrderController extends Controller
             $order,
             $request->user(),
             $validated['order_status'],
-            $validated['tracking_number'] ?? null,
+            array_key_exists('tracking_number', $validated) ? ($validated['tracking_number'] ?? '') : null,
             $validated['notes'] ?? null
         );
 

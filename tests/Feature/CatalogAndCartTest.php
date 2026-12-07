@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,6 +24,7 @@ class CatalogAndCartTest extends TestCase
 
         $this->get('/shop')->assertOk();
         $this->get('/shop?search=Kintamani')->assertOk()->assertSee('Kopi Kintamani')->assertDontSee('Pie Susu Enak');
+        $this->get('/shop?search=Pie%20Bali')->assertOk()->assertSee('Pie Susu Enak')->assertDontSee('Kopi Kintamani');
         $this->get('/category/pie-bali')->assertOk()->assertSee('Pie Susu Enak')->assertDontSee('Kopi Kintamani');
     }
 
@@ -30,13 +33,13 @@ class CatalogAndCartTest extends TestCase
         $active = Product::factory()->create(['slug' => 'pie-aktif', 'is_active' => true]);
         $inactive = Product::factory()->create(['slug' => 'pie-nonaktif', 'is_active' => false]);
 
-        $this->get('/product/' . $active->slug)->assertOk();
-        $this->get('/product/' . $inactive->slug)->assertNotFound();
+        $this->get('/product/'.$active->slug)->assertOk();
+        $this->get('/product/'.$inactive->slug)->assertNotFound();
     }
 
     public function test_cart_add_update_remove_and_stock_validation(): void
     {
-        $customer = \App\Models\User::factory()->create();
+        $customer = User::factory()->create();
         $this->actingAs($customer);
 
         $product = Product::factory()->create(['stock' => 3, 'is_active' => true]);
@@ -56,7 +59,7 @@ class CatalogAndCartTest extends TestCase
 
         $this->assertDatabaseHas('cart_items', ['product_id' => $product->id, 'quantity' => 2]);
 
-        $itemId = (int) \App\Models\CartItem::query()->where('product_id', $product->id)->value('id');
+        $itemId = (int) CartItem::query()->where('product_id', $product->id)->value('id');
 
         // Update within stock
         $this->patch("/cart/{$itemId}", ['quantity' => 3])

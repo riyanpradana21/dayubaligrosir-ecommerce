@@ -32,8 +32,8 @@ export default function Orders({ orders, statusFilter }: OrdersProps) {
         <AccountLayout>
             <SeoHead title="Riwayat Pesanan" />
 
-            <div className="rounded-3xl border border-[#174D38]/10 bg-white p-5 shadow-2xs sm:p-6">
-                <h1 className="text-lg font-bold text-[#174D38]">Riwayat Pesanan Saya</h1>
+            <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-2xs sm:p-6">
+                <h1 className="text-lg font-semibold text-[#1D2320]">Riwayat Pesanan Saya</h1>
 
                 <div className="mt-4 flex flex-wrap gap-2">
                     {TABS.map((tab) => (
@@ -41,10 +41,10 @@ export default function Orders({ orders, statusFilter }: OrdersProps) {
                             key={tab.key}
                             type="button"
                             onClick={() => router.get('/account/orders', tab.key === 'all' ? {} : { status: tab.key })}
-                            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                                 statusFilter === tab.key
-                                    ? 'bg-[#174D38] text-white'
-                                    : 'bg-[#FFF9EF] text-[#242424] hover:bg-[#174D38]/10'
+                                    ? 'bg-[#1E4D3B] text-white'
+                                    : 'bg-[#F6F4EF] text-[#1D2320] hover:bg-neutral-200/70'
                             }`}
                         >
                             {tab.label}
@@ -55,18 +55,18 @@ export default function Orders({ orders, statusFilter }: OrdersProps) {
                 {orders.data.length === 0 ? (
                     <div className="py-12 text-center">
                         <Package className="mx-auto h-10 w-10 text-neutral-300" />
-                        <p className="mt-3 text-sm font-semibold text-neutral-600">Belum ada pesanan pada status ini.</p>
+                        <p className="mt-3 text-sm font-medium text-neutral-600">Belum ada pesanan pada status ini.</p>
                     </div>
                 ) : (
                     <div className="mt-5 space-y-3">
                         {orders.data.map((order) => (
                             <div
                                 key={order.id}
-                                className="rounded-2xl border border-neutral-200 p-4 transition hover:border-[#174D38]/40"
+                                className="rounded-2xl border border-neutral-200/80 p-4 transition hover:border-[#1E4D3B]/40"
                             >
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div>
-                                        <p className="text-sm font-extrabold text-[#174D38]">{order.order_number}</p>
+                                        <p className="text-sm font-semibold text-[#1D2320]">{order.order_number}</p>
                                         <p className="text-xs text-neutral-500">
                                             {formatDateID(order.created_at)} • {order.first_item_name}
                                             {order.items_count > 1 ? ` (+${order.items_count - 1} lainnya)` : ''}
@@ -80,14 +80,14 @@ export default function Orders({ orders, statusFilter }: OrdersProps) {
 
                                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3">
                                     <div className="text-xs text-neutral-600">
-                                        Total: <strong className="text-sm text-[#174D38]">{formatIDR(order.total_amount)}</strong>
+                                        Total: <strong className="text-sm tabular-nums text-[#1E4D3B]">{formatIDR(order.total_amount)}</strong>
                                         {order.bank_name && <span className="ml-2">• {order.bank_name}</span>}
                                     </div>
                                     <Link
                                         href={`/account/orders/${order.order_number}`}
-                                        className="rounded-xl bg-[#174D38] px-4 py-2 text-xs font-bold text-white hover:bg-[#36865B]"
+                                        className="rounded-full bg-[#1E4D3B] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#2D6A52]"
                                     >
-                                        Detail & Pembayaran
+                                        Detail &amp; Pembayaran
                                     </Link>
                                 </div>
                             </div>

@@ -15,9 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminPaymentController extends Controller
 {
-    public function __construct(private PaymentVerificationService $verification)
-    {
-    }
+    public function __construct(private PaymentVerificationService $verification) {}
 
     public function index(Request $request): Response
     {
@@ -25,7 +23,7 @@ class AdminPaymentController extends Controller
         $search = trim((string) $request->string('search'));
 
         $payments = Payment::query()
-            ->with(['order.user', 'proofs'])
+            ->with(['order.user', 'proofs' => fn ($q) => $q->latest('id')])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($search !== '', function ($q) use ($search) {
                 $q->whereHas('order', fn ($oq) => $oq->where('order_number', 'like', "%{$search}%")
@@ -39,6 +37,7 @@ class AdminPaymentController extends Controller
             'id' => $p->id,
             'order_id' => $p->order_id,
             'order_number' => $p->order?->order_number,
+            'order_status' => $p->order?->order_status,
             'recipient_name' => $p->order?->recipient_name,
             'bank_name' => $p->bank_name,
             'account_name' => $p->account_name,

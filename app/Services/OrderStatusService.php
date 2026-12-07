@@ -41,8 +41,11 @@ class OrderStatusService
                 'order_status' => $newStatus,
             ];
 
-            if ($trackingNumber !== null) {
-                $updates['tracking_number'] = $trackingNumber;
+            $normalizedTracking = $trackingNumber !== null ? trim($trackingNumber) : null;
+            $trackingChanged = false;
+            if ($normalizedTracking !== null && $normalizedTracking !== (string) $lockedOrder->tracking_number) {
+                $updates['tracking_number'] = $normalizedTracking !== '' ? $normalizedTracking : null;
+                $trackingChanged = true;
             }
 
             if ($newStatus === Order::STATUS_SHIPPED && ! $lockedOrder->shipped_at) {
@@ -60,14 +63,22 @@ class OrderStatusService
 
             $lockedOrder->update($updates);
 
-            if ($fromStatus !== $newStatus || $notes) {
+            if ($fromStatus !== $newStatus || $trackingChanged || $notes) {
+                $defaultNote = $fromStatus !== $newStatus
+                    ? "Status pesanan diubah menjadi {$newStatus}."
+                    : ($trackingChanged
+                        ? (($updates['tracking_number'] ?? null)
+                            ? "Nomor resi diperbarui menjadi {$updates['tracking_number']}."
+                            : 'Nomor resi dihapus.')
+                        : 'Catatan status diperbarui.');
+
                 OrderStatusHistory::query()->create([
                     'order_id' => $lockedOrder->id,
                     'changed_by' => $admin->id,
                     'field' => 'order_status',
                     'from_status' => $fromStatus,
                     'to_status' => $newStatus,
-                    'notes' => $notes ?: "Status pesanan diubah menjadi {$newStatus}.",
+                    'notes' => $notes ?: $defaultNote,
                 ]);
             }
 

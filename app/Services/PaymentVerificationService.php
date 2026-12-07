@@ -18,9 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentVerificationService
 {
-    public function __construct(private MediaService $media)
-    {
-    }
+    public function __construct(private MediaService $media) {}
 
     public function uploadProof(Order $order, User $user, UploadedFile $file, array $meta): PaymentProof
     {
@@ -102,6 +100,12 @@ class PaymentVerificationService
             /** @var Order $lockedOrder */
             $lockedOrder = Order::query()->whereKey($lockedPayment->order_id)->lockForUpdate()->firstOrFail();
 
+            if ($lockedOrder->order_status === Order::STATUS_CANCELLED) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Tidak dapat menyetujui pembayaran untuk pesanan yang sudah dibatalkan.',
+                ]);
+            }
+
             if ($lockedPayment->status === Order::PAYMENT_PAID) {
                 return $lockedOrder;
             }
@@ -170,6 +174,18 @@ class PaymentVerificationService
             $lockedPayment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
             /** @var Order $lockedOrder */
             $lockedOrder = Order::query()->whereKey($lockedPayment->order_id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedOrder->order_status === Order::STATUS_CANCELLED) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Tidak dapat menolak pembayaran untuk pesanan yang sudah dibatalkan.',
+                ]);
+            }
+
+            if ($lockedPayment->status === Order::PAYMENT_PAID) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Pembayaran yang sudah lunas tidak dapat ditolak.',
+                ]);
+            }
 
             $prevPaymentStatus = $lockedOrder->payment_status;
 

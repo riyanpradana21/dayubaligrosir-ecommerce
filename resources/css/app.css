@@ -7,13 +7,15 @@
 @source '../js/**/*.ts';
 
 @theme {
-    --font-sans: 'DM Sans', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-display: 'Lora', Georgia, serif;
-    --color-brand-deep: #174D38;
-    --color-brand-fresh: #36865B;
-    --color-brand-cream: #FFF9EF;
-    --color-brand-charcoal: #242424;
-    --color-brand-gold: #D6A84B;
+    --font-sans: 'Poppins', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Poppins', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-serif: 'Poppins', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-brand-deep: #1E4D3B;
+    --color-brand-fresh: #2D6A52;
+    --color-brand-cream: #F6F4EF;
+    --color-brand-ivory: #FAFAFA;
+    --color-brand-charcoal: #1D2320;
+    --color-brand-gold: #C89B54;
 }
 
 @layer base {
@@ -21,12 +23,17 @@
         scroll-behavior: smooth;
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-        background-color: #FFFFFF;
-        color: #242424;
+        background-color: #FAFAFA;
+        color: #1D2320;
         overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+        letter-spacing: -0.015em;
     }
 }
 
@@ -37,5 +44,8 @@
     .no-scrollbar {
         -ms-overflow-style: none;
         scrollbar-width: none;
+    }
+    .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom);
     }
 }

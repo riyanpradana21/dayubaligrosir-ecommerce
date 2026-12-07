@@ -14,9 +14,7 @@ class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
-    public function __construct(private MediaService $media)
-    {
-    }
+    public function __construct(private MediaService $media) {}
 
     public function version(Request $request): ?string
     {
@@ -110,6 +108,9 @@ class HandleInertiaRequests extends Middleware
                 'scheme' => config('broadcasting.connections.reverb.options.scheme'),
             ],
             'mediaFallback' => config('store_media.fallback_image'),
+            'adminUnreadNotifications' => ($user && $user->isAdmin() && Schema::hasTable('notifications'))
+                ? $user->unreadNotifications()->count()
+                : 0,
         ];
     }
 

@@ -1,9 +1,18 @@
 import '../css/app.css';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
+import { PwaProvider } from '@/Components/UI/PwaInstallBanner';
 import { ToastProvider } from '@/Components/UI/ToastProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Dayu Bali Grosir';
+
+if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+            // Silently ignore SW registration errors in unsupported/dev contexts
+        });
+    });
+}
 
 createInertiaApp({
     title: (title) => {
@@ -24,7 +33,9 @@ createInertiaApp({
     setup({ el, App, props }) {
         createRoot(el).render(
             <ToastProvider>
-                <App {...props} />
+                <PwaProvider>
+                    <App {...props} />
+                </PwaProvider>
             </ToastProvider>
         );
     },

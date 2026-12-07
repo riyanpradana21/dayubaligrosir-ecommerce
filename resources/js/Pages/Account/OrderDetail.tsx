@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
+    Copy,
     ExternalLink,
     Landmark,
     MessageCircle,
@@ -37,6 +38,14 @@ interface OrderDetailProps {
 export default function OrderDetail({ order, whatsappUrl }: OrderDetailProps) {
     const { reverb } = usePage<SharedPageProps>().props;
     const { showToast } = useToast();
+    const [proofPreview, setProofPreview] = useState<string | null>(null);
+    const [copiedAccount, setCopiedAccount] = useState(false);
+
+    useEffect(() => {
+        return () => {
+            if (proofPreview) URL.revokeObjectURL(proofPreview);
+        };
+    }, [proofPreview]);
 
     useEffect(() => {
         const echo = getEchoInstance(reverb);
@@ -73,7 +82,10 @@ export default function OrderDetail({ order, whatsappUrl }: OrderDetailProps) {
         e.preventDefault();
         post(`/account/orders/${order.order_number}/payment-proof`, {
             forceFormData: true,
-            onSuccess: () => reset('proof', 'notes'),
+            onSuccess: () => {
+                reset('proof', 'notes');
+                setProofPreview(null);
+            },
         });
     };
 
@@ -141,10 +153,25 @@ export default function OrderDetail({ order, whatsappUrl }: OrderDetailProps) {
                                 Pembayaran Transfer Bank
                             </h2>
                             <div className="mt-3 space-y-1 text-sm">
-                                <p className="font-bold text-[#174D38]">{order.payment.bank_name}</p>
-                                <p className="text-base font-extrabold">{order.payment.account_number}</p>
+                                <p className="font-semibold text-[#174D38]">{order.payment.bank_name}</p>
+                                <div className="flex items-center gap-2">
+                                    <p className="text-base font-bold tabular-nums">{order.payment.account_number}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            navigator.clipboard?.writeText(order.payment!.account_number);
+                                            setCopiedAccount(true);
+                                            showToast('Nomor rekening berhasil disalin.', 'success');
+                                            window.setTimeout(() => setCopiedAccount(false), 2000);
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-0.5 text-[11px] font-medium text-[#174D38] hover:border-[#174D38]"
+                                    >
+                                        <Copy className="h-3 w-3" />
+                                        {copiedAccount ? 'Tersalin' : 'Salin'}
+                                    </button>
+                                </div>
                                 <p className="text-xs text-neutral-600">a.n. {order.payment.account_name}</p>
-                                <p className="pt-2 text-sm font-extrabold text-[#174D38]">
+                                <p className="pt-2 text-sm font-bold tabular-nums text-[#174D38]">
                                     Total: {formatIDR(order.payment.amount)}
                                 </p>
                                 {order.payment.rejection_reason && (
@@ -256,18 +283,30 @@ export default function OrderDetail({ order, whatsappUrl }: OrderDetailProps) {
                                         className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm"
                                     />
                                 </div>
+                                {proofPreview && (
+                                    <img
+                                        src={proofPreview}
+                                        alt="Pratinjau bukti transfer"
+                                        className="h-36 w-full rounded-xl border border-neutral-200 bg-neutral-50 object-contain"
+                                    />
+                                )}
                                 <input
                                     type="file"
                                     required
                                     accept=".jpg,.jpeg,.png,.webp"
-                                    onChange={(e) => setData('proof', e.target.files?.[0] || null)}
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0] || null;
+                                        setData('proof', file);
+                                        if (proofPreview) URL.revokeObjectURL(proofPreview);
+                                        setProofPreview(file ? URL.createObjectURL(file) : null);
+                                    }}
                                     className="w-full rounded-xl border border-dashed border-neutral-300 px-3 py-2 text-xs"
                                 />
                                 {errors.proof && <p className="text-xs text-rose-600">{errors.proof}</p>}
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="w-full rounded-xl bg-[#174D38] py-2.5 text-sm font-bold text-white hover:bg-[#36865B] disabled:opacity-50"
+                                    className="w-full rounded-full bg-[#174D38] py-2.5 text-sm font-semibold text-white hover:bg-[#36865B] disabled:opacity-50"
                                 >
                                     {processing ? 'Mengunggah...' : 'Unggah Bukti Baru'}
                                 </button>

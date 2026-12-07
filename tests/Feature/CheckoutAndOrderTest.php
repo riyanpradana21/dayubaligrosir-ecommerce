@@ -189,4 +189,70 @@ class CheckoutAndOrderTest extends TestCase
             'to_status' => Order::STATUS_CANCELLED,
         ]);
     }
+
+    public function test_checkout_index_redirects_when_cart_has_unavailable_item_and_avoids_duplicate_saved_addresses(): void
+    {
+        $fx = $this->createCheckoutFixtures();
+        $this->actingAs($fx['customer']);
+
+        $this->post('/cart/add', ['product_id' => $fx['product']->id, 'quantity' => 3]);
+        $fx['product']->update(['stock' => 1]);
+
+        $this->get('/checkout')
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('error');
+
+        $fx['product']->update(['stock' => 10]);
+
+        $payload = [
+            'recipient_name' => 'Budi Santoso',
+            'recipient_whatsapp' => '081234567899',
+            'shipping_address' => 'Jl. Merdeka No. 1',
+            'shipping_city' => 'Denpasar',
+            'shipping_district' => 'Denpasar Barat',
+            'shipping_postal_code' => '80111',
+            'shipping_method_id' => $fx['shipping']->id,
+            'bank_account_id' => $fx['bank']->id,
+            'save_address' => true,
+        ];
+
+        $this->post('/checkout', $payload + ['idempotency_key' => (string) Str::uuid()])->assertRedirect();
+        $this->assertDatabaseCount('addresses', 1);
+
+        $this->post('/cart/add', ['product_id' => $fx['product']->id, 'quantity' => 1]);
+        $this->post('/checkout', $payload + ['idempotency_key' => (string) Str::uuid()])->assertRedirect();
+        $this->assertDatabaseCount('addresses', 1);
+    }
+
+    public function test_deleting_default_address_promotes_another_saved_address_as_default(): void
+    {
+        $customer = User::factory()->create();
+        $this->actingAs($customer);
+
+        $first = $customer->addresses()->create([
+            'label' => 'Rumah',
+            'recipient_name' => 'Made',
+            'whatsapp' => '081234567890',
+            'address_line' => 'Jl. Pertama',
+            'city' => 'Denpasar',
+            'district' => 'Renon',
+            'postal_code' => '80226',
+            'is_default' => true,
+        ]);
+
+        $second = $customer->addresses()->create([
+            'label' => 'Kantor',
+            'recipient_name' => 'Made',
+            'whatsapp' => '081234567890',
+            'address_line' => 'Jl. Kedua',
+            'city' => 'Badung',
+            'district' => 'Kuta',
+            'postal_code' => '80361',
+            'is_default' => false,
+        ]);
+
+        $this->delete("/account/addresses/{$first->id}")->assertRedirect();
+
+        $this->assertTrue($second->fresh()->is_default);
+    }
 }

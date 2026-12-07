@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\BankAccount;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -30,6 +29,18 @@ class SeoAndAdminCrudTest extends TestCase
         $this->get('/robots.txt')
             ->assertOk()
             ->assertSee('Disallow: /admin');
+
+        StoreSetting::setMany(['store_name' => 'Dayu Bali Grosir']);
+
+        $this->get('/manifest.webmanifest')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/manifest+json; charset=utf-8')
+            ->assertJsonFragment([
+                'name' => 'Dayu Bali Grosir',
+                'short_name' => 'Dayu Bali',
+                'display' => 'standalone',
+                'theme_color' => '#174D38',
+            ]);
     }
 
     public function test_admin_can_crud_catalog_settings_and_protects_ordered_product_deletion(): void

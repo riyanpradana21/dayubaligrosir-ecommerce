@@ -136,6 +136,41 @@ class PaymentAndWhatsAppTest extends TestCase
         $fresh = $fx['order']->fresh();
         $this->assertEquals(Order::PAYMENT_PAID, $fresh->payment_status);
         $this->assertEquals(Order::STATUS_PROCESSING, $fresh->order_status);
+
+        // Cannot reject an already-paid payment
+        $this->actingAs($fx['admin'])
+            ->post("/admin/payments/{$payment->id}/reject", [
+                'rejection_reason' => 'Coba tolak setelah lunas.',
+            ])->assertSessionHasErrors('payment');
+    }
+
+    public function test_cancelled_order_payment_cannot_be_approved_and_tracking_number_updates_log_history(): void
+    {
+        $fx = $this->createOrderForCustomer();
+        $payment = $fx['order']->payment;
+
+        // Tracking number update logs history even if order status stays same
+        $this->actingAs($fx['admin'])
+            ->patch("/admin/orders/{$fx['order']->id}/status", [
+                'order_status' => Order::STATUS_PENDING,
+                'tracking_number' => 'JNE-888999',
+            ])->assertRedirect();
+
+        $this->assertEquals('JNE-888999', $fx['order']->fresh()->tracking_number);
+        $this->assertDatabaseHas('order_status_histories', [
+            'order_id' => $fx['order']->id,
+            'notes' => 'Nomor resi diperbarui menjadi JNE-888999.',
+        ]);
+
+        // Cancel order then attempt approve payment -> rejected by guard
+        $this->actingAs($fx['admin'])
+            ->patch("/admin/orders/{$fx['order']->id}/status", [
+                'order_status' => Order::STATUS_CANCELLED,
+            ])->assertRedirect();
+
+        $this->actingAs($fx['admin'])
+            ->post("/admin/payments/{$payment->id}/approve")
+            ->assertSessionHasErrors('payment');
     }
 
     public function test_whatsapp_url_uses_owner_number_and_encodes_order_data_correctly(): void

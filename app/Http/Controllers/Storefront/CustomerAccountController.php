@@ -12,6 +12,7 @@ use App\Services\WhatsAppService;
 use App\Support\CatalogSerializer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
@@ -26,8 +27,7 @@ class CustomerAccountController extends Controller
         private PaymentVerificationService $paymentVerification,
         private WhatsAppService $whatsApp,
         private MediaService $media
-    ) {
-    }
+    ) {}
 
     public function dashboard(Request $request): Response
     {
@@ -65,7 +65,7 @@ class CustomerAccountController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:160', 'unique:users,email,' . $user->id],
+            'email' => ['required', 'email', 'max:160', 'unique:users,email,'.$user->id],
             'phone' => ['required', 'string', 'min:8', 'max:30'],
         ]);
 
@@ -111,16 +111,19 @@ class CustomerAccountController extends Controller
         ]);
 
         $user = $request->user();
-        $isDefault = $request->boolean('is_default') || $user->addresses()->count() === 0;
 
-        if ($isDefault) {
-            $user->addresses()->update(['is_default' => false]);
-        }
+        DB::transaction(function () use ($request, $user, $validated) {
+            $isDefault = $request->boolean('is_default') || $user->addresses()->count() === 0;
 
-        $user->addresses()->create([
-            ...$validated,
-            'is_default' => $isDefault,
-        ]);
+            if ($isDefault) {
+                $user->addresses()->update(['is_default' => false]);
+            }
+
+            $user->addresses()->create([
+                ...$validated,
+                'is_default' => $isDefault,
+            ]);
+        });
 
         return back()->with('success', 'Alamat baru berhasil disimpan.');
     }
@@ -142,15 +145,17 @@ class CustomerAccountController extends Controller
             'is_default' => ['nullable', 'boolean'],
         ]);
 
-        $isDefault = $request->boolean('is_default');
-        if ($isDefault) {
-            $request->user()->addresses()->whereKeyNot($address->id)->update(['is_default' => false]);
-        }
+        DB::transaction(function () use ($request, $address, $validated) {
+            $isDefault = $request->boolean('is_default');
+            if ($isDefault) {
+                $request->user()->addresses()->whereKeyNot($address->id)->update(['is_default' => false]);
+            }
 
-        $address->update([
-            ...$validated,
-            'is_default' => $isDefault || $address->is_default,
-        ]);
+            $address->update([
+                ...$validated,
+                'is_default' => $isDefault || $address->is_default,
+            ]);
+        });
 
         return back()->with('success', 'Alamat berhasil diperbarui.');
     }
@@ -158,7 +163,19 @@ class CustomerAccountController extends Controller
     public function deleteAddress(Address $address): RedirectResponse
     {
         $this->authorize('delete', $address);
-        $address->delete();
+
+        DB::transaction(function () use ($address) {
+            $wasDefault = $address->is_default;
+            $userId = $address->user_id;
+            $address->delete();
+
+            if ($wasDefault) {
+                $nextDefault = Address::query()->where('user_id', $userId)->latest('id')->first();
+                if ($nextDefault) {
+                    $nextDefault->update(['is_default' => true]);
+                }
+            }
+        });
 
         return back()->with('info', 'Alamat telah dihapus.');
     }
@@ -190,7 +207,7 @@ class CustomerAccountController extends Controller
     public function orderDetail(string $orderNumber): Response
     {
         $order = Order::query()
-            ->with(['items', 'payment.proofs', 'statusHistories'])
+            ->with(['items', 'payment.proofs' => fn ($q) => $q->latest('id'), 'statusHistories'])
             ->where('order_number', $orderNumber)
             ->firstOrFail();
 
