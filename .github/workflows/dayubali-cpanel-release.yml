@@ -79,9 +79,29 @@ jobs:
             app bootstrap config database public resources routes storage vendor \
             artisan composer.json composer.lock
           (cd release-out && sha256sum "${TAG}.tar.gz" > "${TAG}.tar.gz.sha256")
+          # Verify archive integrity and contents without SIGPIPE.
           test -s "release-out/${TAG}.tar.gz"
-          tar -tzf "release-out/${TAG}.tar.gz" | grep -q '^public/build/manifest.json$'
+
+          tar -tzf "release-out/${TAG}.tar.gz" \
+            > "release-out/${TAG}.filelist"
+
+          if ! grep -Fxq \
+            'public/build/manifest.json' \
+            "release-out/${TAG}.filelist"; then
+
+            echo "::error::Vite manifest tidak ditemukan dalam paket release."
+            exit 1
+          fi
+
+          # Generate checksum after successful validation.
+          (
+            cd release-out
+            sha256sum "${TAG}.tar.gz" > "${TAG}.tar.gz.sha256"
+          )
+
           echo "DAYU_TAG=${TAG}" >> "$GITHUB_ENV"
+
+          echo "PASS: Release package verified."
 
       - name: Publish GitHub prerelease assets
         env:
