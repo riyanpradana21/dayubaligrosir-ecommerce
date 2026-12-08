@@ -1,0 +1,101 @@
+name: Dayu Bali - cPanel Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dayubali-cpanel-release
+  cancel-in-progress: false
+
+jobs:
+  build-test-publish:
+    name: Build, test and publish immutable release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, pdo_mysql, pdo_sqlite, gd, zip, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies for tests
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Prepare application test key
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force --no-interaction
+
+      - name: Build React and Tailwind for production
+        run: |
+          npm ci
+          npm run build
+          test -s public/build/manifest.json
+          test ! -e public/hot
+
+      - name: Run Laravel tests
+        run: php artisan test --no-ansi
+
+      - name: Install only production PHP dependencies
+        run: |
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          php artisan route:list --path=admin --no-ansi > /dev/null
+          test -s vendor/autoload.php
+
+      - name: Create immutable production package
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA:0:12}"
+          TAG="dayubali-cpanel-${SHORT}"
+          mkdir -p release-out
+          rm -f .env public/hot
+          # Package only application components. Exclude server-owned data and local developer files.
+          tar -czf "release-out/${TAG}.tar.gz" \
+            --exclude='storage/logs/*' \
+            --exclude='storage/app/private/*' \
+            --exclude='storage/app/public/*' \
+            --exclude='storage/framework/cache/data/*' \
+            --exclude='storage/framework/sessions/*' \
+            --exclude='storage/framework/views/*' \
+            app bootstrap config database public resources routes storage vendor \
+            artisan composer.json composer.lock
+          (cd release-out && sha256sum "${TAG}.tar.gz" > "${TAG}.tar.gz.sha256")
+          test -s "release-out/${TAG}.tar.gz"
+          tar -tzf "release-out/${TAG}.tar.gz" | grep -q '^public/build/manifest.json$'
+          echo "DAYU_TAG=${TAG}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub prerelease assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$DAYU_TAG" >/dev/null 2>&1; then
+            echo "Refusing to overwrite existing release $DAYU_TAG" >&2
+            exit 1
+          fi
+          gh release create "$DAYU_TAG" \
+            "release-out/${DAYU_TAG}.tar.gz" \
+            "release-out/${DAYU_TAG}.tar.gz.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Dayu Bali Grosir cPanel ${GITHUB_SHA:0:12}" \
+            --notes "Verified Laravel/Inertia production build. No .env or live uploads. Not automatically deployed." \
+            --prerelease
