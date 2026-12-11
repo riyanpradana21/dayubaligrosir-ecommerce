@@ -118,8 +118,13 @@ export interface AddressItem {
     whatsapp: string;
     address_line: string;
     province: string | null;
+    province_code: string | null;
     city: string;
+    city_code: string | null;
     district: string;
+    district_code: string | null;
+    village: string | null;
+    village_code: string | null;
     postal_code: string;
     notes: string | null;
     is_default: boolean;

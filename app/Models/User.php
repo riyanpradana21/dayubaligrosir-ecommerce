@@ -15,6 +15,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_CUSTOMER = 'customer';
 
     protected $fillable = [
@@ -22,6 +23,7 @@ class User extends Authenticatable
         'email',
         'phone',
         'role',
+        'google_id',
         'avatar',
         'is_active',
         'password',

@@ -13,12 +13,14 @@ use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminShippingMethodController;
 use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\CustomerAuthController;
+use App\Http\Controllers\Auth\CustomerGoogleAuthController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\CustomerAccountController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\IndonesiaRegionController;
 use App\Http\Controllers\Storefront\OrderSuccessController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +48,12 @@ Route::delete('/cart/{itemId}', [CartController::class, 'remove'])->name('cart.r
 Route::middleware('guest')->group(function () {
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:15,1')->name('login.attempt');
+    Route::get('/auth/google', [CustomerGoogleAuthController::class, 'redirect'])
+        ->middleware('throttle:15,1')
+        ->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [CustomerGoogleAuthController::class, 'callback'])
+        ->middleware('throttle:15,1')
+        ->name('auth.google.callback');
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
 });
@@ -68,6 +76,13 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         Route::post('/addresses', [CustomerAccountController::class, 'storeAddress'])->name('addresses.store');
         Route::put('/addresses/{address}', [CustomerAccountController::class, 'updateAddress'])->name('addresses.update');
         Route::delete('/addresses/{address}', [CustomerAccountController::class, 'deleteAddress'])->name('addresses.destroy');
+
+        Route::prefix('regions')->name('regions.')->middleware('throttle:60,1')->group(function () {
+            Route::get('/provinces', [IndonesiaRegionController::class, 'provinces'])->name('provinces');
+            Route::get('/provinces/{provinceCode}/cities', [IndonesiaRegionController::class, 'cities'])->name('cities');
+            Route::get('/cities/{cityCode}/districts', [IndonesiaRegionController::class, 'districts'])->name('districts');
+            Route::get('/districts/{districtCode}/villages', [IndonesiaRegionController::class, 'villages'])->name('villages');
+        });
 
         Route::get('/orders', [CustomerAccountController::class, 'orders'])->name('orders');
         Route::get('/orders/{order_number}', [CustomerAccountController::class, 'orderDetail'])->name('orders.show');

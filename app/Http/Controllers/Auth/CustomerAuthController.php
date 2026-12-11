@@ -15,9 +15,7 @@ use Inertia\Response;
 
 class CustomerAuthController extends Controller
 {
-    public function __construct(private CartService $cartService)
-    {
-    }
+    public function __construct(private CartService $cartService) {}
 
     public function showLogin(Request $request): Response|RedirectResponse
     {
@@ -25,7 +23,9 @@ class CustomerAuthController extends Controller
             return redirect()->route('account.index');
         }
 
-        return Inertia::render('Auth/Login');
+        return Inertia::render('Auth/Login', [
+            'googleLoginEnabled' => config('services.google.enabled'),
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -66,7 +66,7 @@ class CustomerAuthController extends Controller
         $this->cartService->mergeGuestCartToUser($previousSessionId, $user);
 
         return redirect()->intended(route('home'))
-            ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+            ->with('success', 'Selamat datang kembali, '.$user->name.'!');
     }
 
     public function showRegister(Request $request): Response|RedirectResponse

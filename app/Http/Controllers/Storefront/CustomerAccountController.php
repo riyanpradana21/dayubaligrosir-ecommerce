@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\PaymentProof;
+use App\Services\AddressRegionService;
 use App\Services\MediaService;
 use App\Services\PaymentVerificationService;
 use App\Services\WhatsAppService;
@@ -26,7 +27,8 @@ class CustomerAccountController extends Controller
         private CatalogSerializer $serializer,
         private PaymentVerificationService $paymentVerification,
         private WhatsAppService $whatsApp,
-        private MediaService $media
+        private MediaService $media,
+        private AddressRegionService $addressRegions
     ) {}
 
     public function dashboard(Request $request): Response
@@ -97,18 +99,7 @@ class CustomerAccountController extends Controller
 
     public function storeAddress(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'label' => ['required', 'string', 'max:60'],
-            'recipient_name' => ['required', 'string', 'max:120'],
-            'whatsapp' => ['required', 'string', 'min:8', 'max:30'],
-            'address_line' => ['required', 'string', 'max:500'],
-            'province' => ['nullable', 'string', 'max:100'],
-            'city' => ['required', 'string', 'max:100'],
-            'district' => ['required', 'string', 'max:100'],
-            'postal_code' => ['required', 'string', 'max:20'],
-            'notes' => ['nullable', 'string', 'max:300'],
-            'is_default' => ['nullable', 'boolean'],
-        ]);
+        $validated = $this->validatedAddressData($request);
 
         $user = $request->user();
 
@@ -132,18 +123,7 @@ class CustomerAccountController extends Controller
     {
         $this->authorize('update', $address);
 
-        $validated = $request->validate([
-            'label' => ['required', 'string', 'max:60'],
-            'recipient_name' => ['required', 'string', 'max:120'],
-            'whatsapp' => ['required', 'string', 'min:8', 'max:30'],
-            'address_line' => ['required', 'string', 'max:500'],
-            'province' => ['nullable', 'string', 'max:100'],
-            'city' => ['required', 'string', 'max:100'],
-            'district' => ['required', 'string', 'max:100'],
-            'postal_code' => ['required', 'string', 'max:20'],
-            'notes' => ['nullable', 'string', 'max:300'],
-            'is_default' => ['nullable', 'boolean'],
-        ]);
+        $validated = $this->validatedAddressData($request);
 
         DB::transaction(function () use ($request, $address, $validated) {
             $isDefault = $request->boolean('is_default');
@@ -158,6 +138,52 @@ class CustomerAccountController extends Controller
         });
 
         return back()->with('success', 'Alamat berhasil diperbarui.');
+    }
+
+    /**
+     * @return array{
+     *     label: string,
+     *     recipient_name: string,
+     *     whatsapp: string,
+     *     address_line: string,
+     *     province_code: string,
+     *     city_code: string,
+     *     district_code: string,
+     *     village_code: string,
+     *     postal_code: string,
+     *     notes?: string|null,
+     *     is_default?: bool|null,
+     *     province: string,
+     *     city: string,
+     *     district: string,
+     *     village: string
+     * }
+     */
+    private function validatedAddressData(Request $request): array
+    {
+        $validated = $request->validate([
+            'label' => ['required', 'string', 'max:60'],
+            'recipient_name' => ['required', 'string', 'max:120'],
+            'whatsapp' => ['required', 'string', 'min:8', 'max:30'],
+            'address_line' => ['required', 'string', 'max:500'],
+            'province_code' => ['required', 'string', 'size:2', 'regex:/^\d{2}$/'],
+            'city_code' => ['required', 'string', 'size:4', 'regex:/^\d{4}$/'],
+            'district_code' => ['required', 'string', 'size:7', 'regex:/^\d{7}$/'],
+            'village_code' => ['required', 'string', 'size:10', 'regex:/^\d{10}$/'],
+            'postal_code' => ['required', 'string', 'max:20'],
+            'notes' => ['nullable', 'string', 'max:300'],
+            'is_default' => ['nullable', 'boolean'],
+        ]);
+
+        return [
+            ...$validated,
+            ...$this->addressRegions->resolve(
+                $validated['province_code'],
+                $validated['city_code'],
+                $validated['district_code'],
+                $validated['village_code'],
+            ),
+        ];
     }
 
     public function deleteAddress(Address $address): RedirectResponse
